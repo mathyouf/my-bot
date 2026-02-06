@@ -1,0 +1,95 @@
+AGENT INFRASTRUCTURE PROJECT STATUS
+February 6, 2026
+====================================
+
+WHAT WE'VE DONE
+----------------
+
+1. Research & Planning (Complete)
+   - Evaluated agent ecosystem: OpenClaw, Claude Agent SDK, Ralph loops, RS-SDK
+   - Analyzed ClawHub skill marketplace (1000+ skills across 16 categories)
+   - Created comprehensive setup guide: agent-orchestration-guide.md
+
+2. VPS Provider Selection (Complete)
+   - Evaluated Vultr, DigitalOcean, Linode, Hetzner
+   - Vultr: tried first, capacity issues across all US locations — abandoned
+   - DigitalOcean: selected as provider
+
+3. DigitalOcean Droplet (Complete)
+   - Account created (11fishem@gmail.com)
+   - Droplet provisioned: ubuntu-s-2vcpu-2gb-90gb-intel-nyc3-01
+     - 2 GB RAM / 2 Intel vCPUs / 90 GB Disk
+     - NYC3 region
+     - Ubuntu 24.04 LTS x64
+
+4. SSH Key (Complete)
+   - Existing ed25519 key at ~/.ssh/id_ed25519 confirmed
+   - Public key added to DigitalOcean
+
+WHERE WE ARE NOW
+-----------------
+
+Droplet is live but bare. Need to SSH in and start installing software.
+
+Connect with: ssh root@<DROPLET_IP>
+(Get the IP from the DigitalOcean dashboard — click the droplet name)
+
+WHAT'S LEFT TO DO
+------------------
+
+Phase 1: Server Setup (next)
+  [ ] SSH into the droplet
+  [ ] apt update && apt upgrade -y
+  [ ] Install Docker: curl -fsSL https://get.docker.com | sh
+  [ ] Install Node.js 20: curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt install -y nodejs
+  [ ] Install git, tmux: apt install -y git tmux
+  [ ] Add swap (2GB RAM is tight): fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  [ ] Make swap permanent: echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+Phase 2: Discord Bot Creation
+  [ ] Go to discord.com/developers/applications
+  [ ] Create new application
+  [ ] Get bot token (Bot tab → Reset Token)
+  [ ] Enable Privileged Gateway Intents (Message Content, Server Members, Presence)
+  [ ] Generate OAuth2 invite URL with bot permissions
+  [ ] Invite bot to your Discord server
+
+Phase 3: OpenClaw Installation
+  [ ] git clone https://github.com/openclaw/openclaw.git
+  [ ] cd openclaw && docker compose up -d
+  [ ] Run setup wizard: docker compose exec openclaw npx openclaw setup
+  [ ] Enter Anthropic API key when prompted
+  [ ] Enter Discord bot token when prompted
+  [ ] Verify bot connects: docker compose logs -f
+
+Phase 4: Configuration & Hardening
+  [ ] Create Discord server channels (#general, #research, #code, #monitoring)
+  [ ] Set up channel → agent routing in openclaw.json
+  [ ] Configure agent personas (AGENTS.md files per workspace)
+  [ ] Install Tailscale for secure remote access
+  [ ] Set up SSH tunnel for Control UI access
+
+Phase 5: Multi-Agent Setup (later)
+  [ ] Add research agent (Opus)
+  [ ] Add code agent (Sonnet, sandboxed)
+  [ ] Add monitor agent (Haiku, read-only)
+  [ ] Configure inter-agent messaging
+  [ ] Test agent-to-agent communication
+
+Phase 6: Advanced (future)
+  [ ] Ralph loops for autonomous coding
+  [ ] Game bot architecture (RS-SDK or browser automation)
+  [ ] Claude Agent SDK scripts for specialized tasks
+  [ ] Cron jobs for scheduled runs
+  [ ] Cost monitoring and budget limits
+
+REFERENCE FILES
+----------------
+- agent-orchestration-guide.md — Full setup guide with all configs and code examples
+
+NOTES
+------
+- 2GB RAM droplet may be tight for OpenClaw + Docker. Swap file is important.
+  If memory issues persist, upgrade to 4GB ($24/mo) from DO dashboard.
+- LLM API costs will far exceed hosting costs. Budget accordingly.
+- Keep API keys in environment variables, never in agent workspace files.
